@@ -1,6 +1,6 @@
-## 自建 repo
+# 自建 repo
 
-### 建立 repo
+## 建立 repo
 
 1. clone 本 git 仓库，进入 git 仓库目录。
 2. 确认系统安装有 Python 库 `Requests`，Debian 系其实会自带。
@@ -10,7 +10,7 @@
 4. 创建定时任务，定时运行 `update_gen.sh`  
 crontab 样例：0 11,15,19 * * * cd [THIS_DIR] && ./update_gen.sh > ./deb/status.txt
 
-### 发布 repo
+## 发布 repo
 
 这个仓库使用了[扁平仓库格式（Flat Repository Format）](https://wiki.debian.org/DebianRepository/Format#Flat_Repository_Format)。建立好后使用 Web 服务器将 `deb` 目录暴露出去即可。
 
@@ -65,6 +65,6 @@ server {
 }
 ```
 
-### 用户使用
+## 用户使用
 
 用户使用时可参考前面“使用现有仓库”的配置，先将第 3 步提到生成的 GPG 公钥导入，再新建软件源配置文件。
