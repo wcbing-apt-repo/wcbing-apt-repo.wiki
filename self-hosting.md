@@ -8,13 +8,14 @@
 默认只新建 x86_64，需要其他架构请修改其中的SQL语句。
 3. 创建一个**无密码**的 GPG 密钥对，导出 GPG 公钥文件待用。
 4. 创建定时任务，定时运行 `update_gen.sh`  
-crontab 样例：0 11,15,19 * * * cd [THIS_DIR] && ./update_gen.sh > ./deb/status.txt
+crontab 样例：0 11,15,19 * * * cd [THIS_DIR] && ./update_gen.sh >> ./deb/status.txt
 
 ## 发布 repo
 
 这个仓库使用了[扁平仓库格式（Flat Repository Format）](https://wiki.debian.org/DebianRepository/Format#Flat_Repository_Format)。建立好后使用 Web 服务器将 `deb` 目录暴露出去即可。
 
-实际使用中官网提供的下载链接一般是 CDN 链接，为提升下载速度、减轻自建源压力，建议将这些请求重定向到官网上。而国内下载 Github 上的文件时比较慢，仍然从自建源下载。
+实际使用中官网提供的下载链接一般是 CDN 链接，为提升下载速度、减轻自建源压力，建议将这些请求重定向到官网上。
+而国内下载 Github 上的文件时比较慢，仍然从自建源下载。部分国内软件下载链接有验证，单纯反代不可以，也仍然从自建源下载。
 
 给出两个参考配置。
 
