@@ -1,0 +1,70 @@
+## 自建 repo
+
+### 建立 repo
+
+1. clone 本 git 仓库，进入 git 仓库目录。
+2. 确认系统安装有 Python 库 `Requests`，Debian 系其实会自带。
+2. 运行 `init_deb.py` 初始化。  
+默认只新建 x86_64，需要其他架构请修改其中的SQL语句。
+3. 创建一个**无密码**的 GPG 密钥对，导出 GPG 公钥文件待用。
+4. 创建定时任务，定时运行 `update_gen.sh`  
+crontab 样例：0 11,15,19 * * * cd [THIS_DIR] && ./update_gen.sh > ./deb/status.txt
+
+### 发布 repo
+
+这个仓库使用了[扁平仓库格式（Flat Repository Format）](https://wiki.debian.org/DebianRepository/Format#Flat_Repository_Format)。建立好后使用 Web 服务器将 `deb` 目录暴露出去即可。
+
+实际使用中官网提供的下载链接一般是 CDN 链接，为提升下载速度、减轻自建源压力，建议将这些请求重定向到官网上。而国内下载 Github 上的文件时比较慢，仍然从自建源下载。
+
+给出两个参考配置。
+
+---
+
+nginx 做文件服务器
+- nginx 配置参考：
+```nginx
+server {
+    server_name packages.wcbing.top;
+    autoindex on;
+    autoindex_exact_size off;
+    autoindex_localtime on;
+    charset 'utf-8';
+    location ~ /.*/https:/github\.com {
+        root /packages;
+    }
+    location ~ /.*/https:/(.+/.*) {
+        return 302 https://$1;
+    }
+    location / { 
+        root /packages;
+    }
+}
+```
+
+---
+
+[dufs](https://github.com/sigoden/dufs/) + nginx 反代
+
+- 运行 dufs，可自行注册为服务：
+```sh
+dufs -p 5001 --render-try-index /packages
+```
+- nginx 反代配置参考：
+```nginx
+server {
+    server_name packages.wcbing.top;
+    location ~ /(.*/https:/github\.com.*) {
+        proxy_pass http://127.0.0.1:5001/$1;
+    }
+    location ~ /.*/https:/(.+/.*) {
+        return 302 https://$1;
+    }
+    location / { 
+        proxy_pass http://127.0.0.1:5001;
+    }
+}
+```
+
+### 用户使用
+
+用户使用时可参考前面“使用现有仓库”的配置，先将第 3 步提到生成的 GPG 公钥导入，再新建软件源配置文件。
