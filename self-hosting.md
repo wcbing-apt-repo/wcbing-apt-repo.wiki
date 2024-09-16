@@ -6,6 +6,7 @@
 默认只新建 x86_64 表，需要其他架构请修改其中的SQL语句。
 
 # 自建本地 repo
+> 参见[Debian 文档](https://wiki.debian.org/DebianRepository/Setup#apt-ftparchive)
 
 ## 建立 repo
 
