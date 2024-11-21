@@ -1,10 +1,10 @@
 # 提前准备
 
 1. clone 本 git 仓库，进入 git 仓库目录。
-2. 确认系统安装有 Python 库 `Requests`，Debian 系其实会自带。
+2. 确认系统安装有 curl、jq，没有请使用 apt 安装。
 3. 运行 `init_deb.py` 初始化。  
 默认只新建 x86_64 表，需要其他架构请修改其中的SQL语句。
-4. 下载或用 Go 安装[github-downloader](https://github.com/wcbing/github-downloader)
+4. 下载或用 Go 安装 [github-downloader](https://github.com/wcbing/github-downloader) 和 [merge-apt-repo](https://github.com/wcbing/merge-apt-repo)
 
 # 自建本地 repo
 > 参见[Debian 文档](https://wiki.debian.org/DebianRepository/Setup#apt-ftparchive)
