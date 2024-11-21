@@ -4,15 +4,16 @@
 2. 确认系统安装有 Python 库 `Requests`，Debian 系其实会自带。
 3. 运行 `init_deb.py` 初始化。  
 默认只新建 x86_64 表，需要其他架构请修改其中的SQL语句。
+4. 下载或用 Go 安装[github-downloader](https://github.com/wcbing/github-downloader)
 
 # 自建本地 repo
 > 参见[Debian 文档](https://wiki.debian.org/DebianRepository/Setup#apt-ftparchive)
 
 ## 建立 repo
 
-1. 将 `update_gen.sh` 中 gpg 开头的两行注释。
-2. 创建定时任务，定时运行 `update_gen.sh`  
-crontab 样例：0 11,15,19 * * * cd [THIS_DIR] && ./update_gen.sh >> ./deb/status.txt
+1. 将 `run.sh` 中 gpg 开头的两行注释。
+2. 创建定时任务，定时运行 `run.sh`  
+crontab 样例：0 11,15,19 * * * cd [THIS_DIR] && ./run.sh >> ./deb/status.txt
 
 ## 添加 repo
 
@@ -27,8 +28,8 @@ echo "deb [allow-insecure=yes] file:/path/to/debs ./" | sudo tee /etc/apt/source
 ## 建立 repo
 
 1. 创建一个**无密码**的 GPG 密钥对，导出 GPG 公钥文件待用。
-2. 创建定时任务，定时运行 `update_gen.sh`  
-crontab 样例：0 11,15,19 * * * cd [THIS_DIR] && ./update_gen.sh >> ./deb/status.txt
+2. 创建定时任务，定时运行 `run.sh`  
+crontab 样例：0 11,15,19 * * * cd [THIS_DIR] && ./run.sh >> ./deb/status.txt
 
 ## 发布 repo
 
@@ -90,11 +91,6 @@ server {
 
 ## 发布给用户使用
 
-用户使用时通过下面的命令导入配置，先将上一步提到生成的 GPG 公钥导入，再新建软件源配置文件。
+用户使用时参考[该脚本](https://github.com/wcbing/wcbing-apt-repo/blob/main/deb/add.sh)导入配置，先将上一步提到生成的 GPG 公钥导入，再新建软件源配置文件。
 
 > 请根据实际情况进行修改。
-
-```sh
-sudo curl -o /etc/apt/keyrings/wcbing.gpg https://packages.wcbing.top/wcbing.gpg
-echo "deb [signed-by=/etc/apt/keyrings/wcbing.gpg] https://packages.wcbing.top/deb ./" | sudo tee /etc/apt/sources.list.d/wcbing.list
-```
