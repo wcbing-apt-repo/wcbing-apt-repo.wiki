@@ -40,6 +40,7 @@ crontab 样例：0 11,15,19 * * * cd [THIS_DIR] && ./run.sh >> ./deb/status.txt
 - 部分国内软件下载链接有验证，单纯反代不可以，暂时从自建源下载。
 - 国内下载 Github 上的文件时比较慢，可以使用一些 Github 下载加速服务进行代理。
 
+假设你将本项目 clone 在了 `/packages`，并将 repo 暴露在了 `https://packages.wcbing.top/deb`（首页请自行设置）。  
 给出两个参考配置。
 
 ---
