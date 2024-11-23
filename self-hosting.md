@@ -20,7 +20,7 @@ crontab 样例：`0 11,15,19 * * * cd [THIS_DIR] && ./run.sh >> ./deb/status.txt
 > 请根据实际情况进行修改。
 
 ```
-echo "deb [allow-insecure=yes] file:/path/to/debs ./" | sudo tee /etc/apt/sources.list.d/wcbing.list
+echo "deb [trusted=yes] file:/path/to/debs ./" | sudo tee /etc/apt/sources.list.d/wcbing.list
 ```
 
 # 自建在线 repo
