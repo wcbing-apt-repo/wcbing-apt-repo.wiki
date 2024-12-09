@@ -1,39 +1,38 @@
-# 提前准备
+# 自建 repo
 
-1. clone 本 git 仓库，进入 git 仓库目录。
-2. 确认系统安装有 curl、jq，没有请使用 apt 安装。
-3. 运行 `init_deb.py` 初始化。  
-默认只新建 x86_64 表，需要其他架构请修改其中的SQL语句。
-4. 下载或用 Go 安装 [github-downloader](https://github.com/wcbing/github-downloader) 和 [merge-apt-repo](https://github.com/wcbing/merge-apt-repo)
-
-# 自建本地 repo
 > 参见[Debian 文档](https://wiki.debian.org/DebianRepository/Setup#apt-ftparchive)，这个仓库使用了[扁平仓库格式（Flat Repository Format）](https://wiki.debian.org/DebianRepository/Format#Flat_Repository_Format)。
 
-## 建立 repo
+## 建立并定时更新 repo
 
-1. 将 `run.sh` 中 gpg 开头的两行注释。
-2. 创建定时任务，定时运行 `run.sh`  
+1. clone 本 git 仓库，进入 git 仓库目录。
+1. 确认系统安装有 curl、jq，没有请使用 apt 安装。
+1. 下载或用 Go 安装 [github-downloader](https://github.com/wcbing/github-downloader) 。
+1. 运行 `init_deb.py` 初始化。  
+需要其他架构请修改其中的SQL语句。
+1. 本地仓库请提前修改 `run.sh`，删去 merge-apt-repo 相关内容。
+1. 创建定时任务，定时运行 `run.sh`  
 crontab 样例：`0 11,15,19 * * * cd [THIS_DIR] && ./run.sh >> ./deb/status.txt`
+1. 要建立在线仓库请使用 Web 服务器将 `deb` 目录暴露出去。
 
-## 添加 repo
+## （用户）使用 repo
+
+参考下面的命令，新建软件源配置文件。
 
 > 请根据实际情况进行修改。
 
-```
-echo "deb [trusted=yes] file:/path/to/debs ./" | sudo tee /etc/apt/sources.list.d/wcbing.list
-```
+- 在线仓库
+    ```sh
+    echo "deb [trusted=yes] https://path-of-repo/$(dpkg --print-architecture) /" | sudo tee /etc/apt/sources.list.d/wcbing.list
+    ```
+- 本地仓库
+    ```sh
+    echo "deb [trusted=yes] file:/path/to/debs ./" | sudo tee /etc/apt/sources.list.d/wcbing.list
+    ```
 
-# 自建在线 repo
+随后 `apt update` 即可。
 
-## 建立 repo
 
-1. 创建一个**无密码**的 GPG 密钥对，导出 GPG 公钥文件待用。
-2. 创建定时任务，定时运行 `run.sh`  
-crontab 样例：`0 11,15,19 * * * cd [THIS_DIR] && ./run.sh >> ./deb/status.txt`
-
-## 发布 repo
-
-使用 Web 服务器将 `deb` 目录暴露出去即可。
+## 建立在线仓库提示
 
 实际使用中：
 - 官网提供的下载链接一般是 CDN 链接，为提升下载速度、减轻自建源压力，建议将这些请求重定向到官网上。
@@ -45,10 +44,9 @@ crontab 样例：`0 11,15,19 * * * cd [THIS_DIR] && ./run.sh >> ./deb/status.txt
 
 ```nginx
 split_clients "${remote_addr}" $ghp {
-    25% ghp.ci;
-    25% ghproxy.cc;
-    25% ghproxy.net;
-    25% gh-proxy.com;
+    33% ghp.ci;
+    33% ghproxy.cc;
+    34% gh-proxy.com;
 }
 server {
     server_name packages.wcbing.top;
@@ -67,9 +65,3 @@ server {
     }
 }
 ```
-
-## 发布给用户使用
-
-用户使用时参考[该脚本](https://github.com/wcbing/wcbing-apt-repo/blob/main/deb/add.sh)导入配置，先将上一步提到生成的 GPG 公钥导入，再新建软件源配置文件。
-
-> 请根据实际情况进行修改。
