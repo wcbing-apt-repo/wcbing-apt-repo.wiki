@@ -11,7 +11,8 @@
 需要其他架构请修改其中的SQL语句。
 1. 本地仓库请提前修改 `run.sh`，删去 merge-apt-repo 相关内容。
 1. 创建定时任务，定时运行 `run.sh`  
-crontab 样例：`0 11,15,19 * * * cd [THIS_DIR] && ./run.sh >> ./deb/status.txt`
+crontab 样例：`0 11,15,19 * * * cd [THIS_DIR] && ./run.sh >> ./deb/status.txt`  
+    > 不要问为什么是 crontab，宿主机是 Alpine 并且 crontab 够用。
 1. 要建立在线仓库请使用 Web 服务器将 `deb` 目录暴露出去。
 
 ## （用户）使用 repo
@@ -22,11 +23,11 @@ crontab 样例：`0 11,15,19 * * * cd [THIS_DIR] && ./run.sh >> ./deb/status.txt
 
 - 在线仓库
     ```sh
-    echo "deb [trusted=yes] https://path-of-repo/$(dpkg --print-architecture) /" | sudo tee /etc/apt/sources.list.d/wcbing.list
+    echo 'deb [trusted=yes] https://path-of-repo/$(ARCH) /' | sudo tee /etc/apt/sources.list.d/wcbing.list
     ```
 - 本地仓库
     ```sh
-    echo "deb [trusted=yes] file:/path/to/debs ./" | sudo tee /etc/apt/sources.list.d/wcbing.list
+    echo 'deb [trusted=yes] file:/path/to/debs ./' | sudo tee /etc/apt/sources.list.d/local.list
     ```
 
 随后 `apt update` 即可。
@@ -37,16 +38,16 @@ crontab 样例：`0 11,15,19 * * * cd [THIS_DIR] && ./run.sh >> ./deb/status.txt
 实际使用中：
 - 官网提供的下载链接一般是 CDN 链接，为提升下载速度、减轻自建源压力，建议将这些请求重定向到官网上。
 - 部分国内软件下载链接有验证，单纯反代不可以，暂时从自建源下载。
-- 国内下载 Github 上的文件时比较慢，可以使用一些 Github 下载加速服务进行代理。
+- 国内下载 Github 上的文件时比较慢，可以转发到一些加速 Github 下载的代理服务。
 
-假设你将本项目 clone 在了 `/packages`，并将 repo 暴露在了 `https://packages.wcbing.top/deb`（首页请自行设置）。  
+假设你将本项目 clone 在了 `/packages`。  
 给出一个 nginx 配置参考：
 
 ```nginx
 split_clients "${remote_addr}" $ghp {
-    33% ghp.ci;
+    33% ghfast.top;
     33% ghproxy.cc;
-    34% gh-proxy.com;
+    *   gh-proxy.com;
 }
 server {
     server_name packages.wcbing.top;
@@ -54,10 +55,10 @@ server {
     autoindex_exact_size off;
     autoindex_localtime on;
     charset 'utf-8';
-    location ~ /.*/(https:/github\.com.*) {
+    location ~ /.*(https:/github\.com.*) {
         return 302 https://$ghp/$1;
     }
-    location ~ /.*/(https?):/(.+/.*) {
+    location ~ /.*(https?):/(.+/.*) {
         return 302 $1://$2;
     }
     location / { 
