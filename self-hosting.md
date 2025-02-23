@@ -5,8 +5,7 @@
 ## 建立并定时更新 repo
 
 1. clone 本 git 仓库，进入 git 仓库目录。
-1. 确认系统安装有 curl、jq，没有请使用 apt 安装。
-1. 下载或用 Go 安装 [github-downloader](https://github.com/wcbing/github-downloader) 。
+1. 确认系统安装有 curl、jq、python3 requests，没有请使用包管理器安装。
 1. 运行 `init_deb.py` 初始化。  
 需要其他架构请修改其中的SQL语句。
 1. 本地仓库请提前修改 `run.sh`，删去 merge-apt-repo 相关内容。
@@ -25,7 +24,11 @@ crontab 样例：`50 6,10,14,18 * * * cd [THIS_DIR] && ./run.sh &>> ./deb/status
 
 - 在线仓库
     ```sh
-    echo 'deb [trusted=yes] https://path-of-repo/$(ARCH) /' | sudo tee /etc/apt/sources.list.d/wcbing.list
+    echo 'Types: deb
+    URIs: https://packages.wcbing.top/deb/$(ARCH)/  改为你仓库的地址
+    Suites: /
+    Signed-By: 你签名的 gpg 公钥
+    ' | sudo tee /etc/apt/sources.list.d/wcbing.sources
     ```
 - 本地仓库
     ```sh
@@ -41,8 +44,7 @@ crontab 样例：`50 6,10,14,18 * * * cd [THIS_DIR] && ./run.sh &>> ./deb/status
 - 官网提供的下载链接一般是 CDN 链接，为提升下载速度、减轻自建源压力，建议将这些请求重定向到官网上。
 - 部分国内软件下载链接有验证，单纯反代不可以，暂时从自建源下载。
 - 国内下载 Github 上的文件时比较慢，可以转发到一些加速 Github 下载的代理服务。
-
-假设你将本项目 clone 在了 `/packages`。  
+  
 给出一个 nginx 配置参考：
 
 ```nginx
