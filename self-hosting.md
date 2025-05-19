@@ -1,6 +1,6 @@
 # 自建 repo
 
-> 参见[Debian 文档](https://wiki.debian.org/DebianRepository/Setup#apt-ftparchive)，这个仓库使用了[扁平仓库格式（Flat Repository Format）](https://wiki.debian.org/DebianRepository/Format#Flat_Repository_Format)。
+> 步骤参见[Debian 文档](https://wiki.debian.org/DebianRepository/Setup#apt-ftparchive)。Debian 仓库有[两种格式](https://wiki.debian.org/zh_CN/DebianRepository/Setup#Debian_.2BTtNek3x7V4s-)，这个仓库之前使用了简单归档/扁平仓库格式（trivial archive / Flat Repository Format），现在为官方归档格式。
 
 ## 建立并定时更新 repo
 
@@ -59,10 +59,10 @@ server {
     autoindex_exact_size off;
     autoindex_localtime on;
     charset 'utf-8';
-    location ~ /.*(https:/github\.com.*) {
-        return 302 https://$ghp/$1;
+    location ~ .*/(github\.com.*) {
+        return 302 https://$ghp/https:/$1;
     }
-    location ~ /.*(https?):/(.+/.*) {
+    location ~ .*/(https?):/(.+) {
         return 302 $1://$2;
     }
     location / { 
