@@ -1,6 +1,6 @@
 # 自建 repo
 
-> 步骤参见[Debian 文档](https://wiki.debian.org/DebianRepository/Setup#apt-ftparchive)。Debian 仓库有[两种格式](https://wiki.debian.org/zh_CN/DebianRepository/Setup#Debian_.2BTtNek3x7V4s-)，这个仓库之前使用了简单归档/扁平仓库格式（trivial archive / Flat Repository Format），现在为官方归档格式。
+> 步骤参见[Debian 文档](https://wiki.debian.org/DebianRepository/Setup#apt-ftparchive)。Debian 仓库有[两种格式](https://wiki.debian.org/zh_CN/DebianRepository/Setup#Debian_.2BTtNek3x7V4s-)，这个仓库现在为官方归档格式。
 
 ## 建立并定时更新 repo
 
@@ -8,7 +8,6 @@
 1. 确认系统安装有 curl、jq、python3 requests，没有请使用包管理器安装。
 1. 运行 `init_deb.py` 初始化。  
 需要其他架构请修改其中的SQL语句。
-1. 本地仓库请提前修改 `run.sh`，删去 merge-apt-repo 相关内容。
 1. 创建定时任务，定时运行 `run.sh` 并保存日志  
 crontab 样例：`50 6,10,14,18 * * * cd [THIS_DIR] && ./run.sh &>> ./deb/status/$(date +%Y-%m-%d).txt`  
     > 标准输出只输出应用变更，所以要使用 &>> 将标准输出和标准输入全部保存。  
@@ -20,20 +19,16 @@ crontab 样例：`50 6,10,14,18 * * * cd [THIS_DIR] && ./run.sh &>> ./deb/status
 
 参考下面的命令，新建软件源配置文件。
 
-> 请根据实际情况进行修改。
+> 请根据实际情况进行
 
-- 在线仓库
-    ```sh
-    echo 'Types: deb
-    URIs: https://packages.wcbing.top/deb/$(ARCH)/  改为你仓库的地址
-    Suites: /
-    Signed-By: 你签名的 gpg 公钥
-    ' | sudo tee /etc/apt/sources.list.d/wcbing.sources
-    ```
-- 本地仓库
-    ```sh
-    echo 'deb [trusted=yes] file:/path/to/debs ./' | sudo tee /etc/apt/sources.list.d/local.list
-    ```
+```sh
+echo 'Types: deb
+URIs: https://packages.wcbing.top/deb  改为你仓库的地址
+Suites: wcbing
+Components: main
+Signed-By: 你签名的 gpg 公钥
+' | sudo tee /etc/apt/sources.list.d/wcbing.sources
+```
 
 随后 `apt update` 即可。
 
