@@ -37,7 +37,6 @@ Signed-By: 你签名的 gpg 公钥
 
 实际使用中：
 - 官网提供的下载链接一般是 CDN 链接，为提升下载速度、减轻自建源压力，建议将这些请求重定向到官网上。
-- 部分国内软件下载链接有验证，单纯反代不可以，暂时从自建源下载。
 - 国内下载 Github 上的文件时比较慢，可以转发到一些加速 Github 下载的代理服务。
   
 给出一个 nginx 配置参考：
@@ -54,13 +53,14 @@ server {
     autoindex_exact_size off;
     autoindex_localtime on;
     charset 'utf-8';
-    location ~ .*/(github\.com.*) {
-        return 302 https://$ghp/https:/$1;
+    merge_slashes off; # 防止自动折叠 //
+    location ~ /(github\.com.*) {
+        return 302 https://$ghp/https://$1;
     }
-    location ~ .*/(https?):/(.+) {
-        return 302 $1://$2;
+    location ~ /(https?:.+) {
+        return 302 $1$is_args$args;
     }
-    location / { 
+    location / {
         root /packages;
     }
 }
