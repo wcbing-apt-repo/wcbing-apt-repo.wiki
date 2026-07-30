@@ -9,10 +9,10 @@
 1. 运行 `init_deb.py` 初始化。  
 需要其他架构请修改其中的SQL语句。
 1. 创建定时任务，定时运行 `run.sh` 并保存日志  
-crontab 样例：`50 6,10,14,18 * * * cd [THIS_DIR] && ./run.sh &>> ./deb/status/$(date +%Y-%m-%d).txt`  
+crontab 样例：`50 6,10,14,18 * * * cd [THIS_DIR] && ./run.sh &>> deb/status/$(date +\%Y-\%m).txt`  
     > 标准输出只输出应用变更，所以要使用 &>> 将标准输出和标准输入全部保存。  
     > 你也可以像我一样将标准输入推送到 Telegram 或 Email 中。  
-    > `50 6,10,14,18 * * * cd [THIS_DIR] && ./run.sh 2>> deb/status/$(date +%Y-%m-%d).txt | ./send.py`
+    > `50 6,10,14,18 * * * cd [THIS_DIR] && ./run.sh 2>> deb/status/$(date +\%Y-\%m).txt | ./send.py`
 1. 要建立在线仓库请使用 Web 服务器将 `deb` 目录暴露出去。
 
 ## （用户）使用 repo
